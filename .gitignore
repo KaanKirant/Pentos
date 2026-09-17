@@ -17,6 +17,10 @@ Binaries/
 *.sdf
 *.VC.db
 *.VC.opendb
+*.opendb
+*.slnx
+*.xcodeproj
+*.xcworkspace
 
 # Ignore assets (optional)
 Content/Assets**
@@ -29,6 +33,9 @@ Platforms/
 
 # Ignore .vsconfig
 .vsconfig
+
+# Ignore .vs
+.vs/
 
 # Ignore steamppid
 steam_appid.txt
