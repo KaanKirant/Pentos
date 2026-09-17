@@ -4,6 +4,7 @@
 #include "Player/PentosPlayerController.h"
 #include "EnhancedInputSubsystems.h"
 #include "EnhancedInputComponent.h"
+#include "Actors/Props/BaseWorkStation.h"
 #include "Character/PentosCharacter.h"
 #include "Interaction/InteractInterface.h"
 #include "Camera/CameraComponent.h"
@@ -19,6 +20,16 @@ void APentosPlayerController::PlayerTick(float DeltaTime)
 	Super::PlayerTick(DeltaTime);
 	if (PlayerCharacter)
 		PerformTraceLine();
+}
+
+void APentosPlayerController::ChangeDefaultToStation()
+{
+	ChangeMappingContext(PentosContext, PentosStationContext);
+}
+
+void APentosPlayerController::ChangeStationToDefault()
+{
+	ChangeMappingContext(PentosStationContext, PentosContext);
 }
 
 void APentosPlayerController::BeginPlay()
@@ -86,6 +97,12 @@ void APentosPlayerController::TryToInteract()
 {
 	UE_LOG(LogTemp, Warning, TEXT("TryToInteract() called on %s | Authority: %s"),
 	*GetName(), HasAuthority() ? TEXT("Server") : TEXT("Client"));
+	if (PlayerCharacter->CurrentStation != nullptr)
+	{
+		AActor* ActorToInteract = Cast<AActor>(PlayerCharacter->CurrentStation);
+		ServerInteract(ActorToInteract);
+		return;
+	}
 	if (IsLocalController() && ThisActor)
 	{
 		if (AActor* ActorToInteract = Cast<AActor>(ThisActor.GetObject()))
@@ -103,6 +120,12 @@ void APentosPlayerController::ServerInteract_Implementation(AActor* ActorToInter
 	
 	PlayerCharacter = Cast<APentosCharacter>(GetPawn());
 	if (!PlayerCharacter) return;
+
+	if (PlayerCharacter->CurrentStation != nullptr)
+	{
+		PlayerCharacter->CurrentStation->Interact(PlayerCharacter);
+		return;
+	}
 	
 	if (IInteractInterface* Interactable = Cast<IInteractInterface>(ActorToInteract))
 	{
@@ -117,6 +140,16 @@ void APentosPlayerController::AddMappingContext()
 	
 	check(Subsystem);
 	Subsystem->AddMappingContext(PentosContext, 0);
+}
+
+void APentosPlayerController::ChangeMappingContext(UInputMappingContext* ContextToRemove, UInputMappingContext* ContextToAdd)
+{
+	check(PentosContext);
+	UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer());
+	
+	check(Subsystem);
+	Subsystem->RemoveMappingContext(ContextToRemove);
+	Subsystem->AddMappingContext(ContextToAdd, 0);
 }
 
 void APentosPlayerController::PerformTraceLine()

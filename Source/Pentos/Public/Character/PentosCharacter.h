@@ -7,6 +7,8 @@
 #include "Character/PentosCharacterBase.h"
 #include "PentosCharacter.generated.h"
 
+class ABaseWorkStation;
+class USpringArmComponent;
 class UCameraComponent;
 /**
  * 
@@ -17,6 +19,7 @@ class PENTOS_API APentosCharacter : public APentosCharacterBase
 	GENERATED_BODY()
 public:
 	APentosCharacter();
+	virtual void BeginPlay() override;
 	virtual void PossessedBy(AController* NewController) override;
 
 	UPROPERTY(BlueprintReadOnly)
@@ -24,7 +27,13 @@ public:
 	
 	UPROPERTY(VisibleAnywhere)
 	TArray<FOrder> OrderList;
+
+	UPROPERTY(VisibleAnywhere)
+	ABaseWorkStation* CurrentStation;
 private:
+	UPROPERTY(VisibleAnywhere)
+	USpringArmComponent* SpringArm;
+	
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<UCameraComponent> Camera;
 public:

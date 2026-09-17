@@ -22,15 +22,21 @@ class PENTOS_API APentosPlayerController : public APlayerController
 public:
 	APentosPlayerController();
 	virtual void PlayerTick(float DeltaTime) override;
+	void ChangeDefaultToStation();
+	void ChangeStationToDefault();
 protected:
 	virtual void BeginPlay() override;
 	virtual void OnRep_Pawn() override;
 	virtual void SetupInputComponent() override;
 	void AddMappingContext();
+	void ChangeMappingContext(UInputMappingContext* ContextToRemove, UInputMappingContext* ContextToAdd);
 	void PerformTraceLine();
 private:
 	UPROPERTY(EditAnywhere, Category="Input")
 	TObjectPtr<UInputMappingContext> PentosContext;
+
+	UPROPERTY(EditAnywhere, Category="Input")
+	TObjectPtr<UInputMappingContext> PentosStationContext;
 
 	UPROPERTY(EditAnywhere, Category="Input")
 	TObjectPtr<UInputAction> MoveAction;

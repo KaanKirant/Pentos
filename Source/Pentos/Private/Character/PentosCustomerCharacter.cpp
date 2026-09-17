@@ -94,7 +94,7 @@ void APentosCustomerCharacter::Interact(ACharacter* InteractInstigator)
 	//if (PentosAIController->GetBlackboardComponent()->GetValueAsBool("IsSatDown")) // && CurrentTable->Customer = this (Customer should be child of the table when they arrive to the table) (So player cannot take order while customer is going to the table)
 	if (CurrentTable != nullptr)
 	{
-		CustomerAI->SetState(ECustomerState::Eating);
+		//CustomerAI->SetState(ECustomerState::Eating);
 		// If already at a table -> Serve
 		APentosCharacter* PlayerCharacter = Cast<APentosCharacter>(InteractInstigator);
 		UE_LOG(LogTemp, Warning, TEXT("APentosCustomerCharacter::Interact-Table, CustomerName: %s"), *this->GetName());
@@ -104,7 +104,7 @@ void APentosCustomerCharacter::Interact(ACharacter* InteractInstigator)
 			if (PlayerPlate->PlateItems == Order.Items)
 			{
 				//Same items in the plate and in the order so give the plate to the customer
-				
+				CustomerAI->SetState(ECustomerState::Eating);
 			}
 			else
 			{
