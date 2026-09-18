@@ -61,4 +61,7 @@ private:
 	UFUNCTION(Server, Reliable)
 	void ServerInteract(AActor* ActorToInteract);
 	
+	UFUNCTION(Client, Reliable)
+	void ClientChangeMappingContext(UInputMappingContext* ContextToRemove, UInputMappingContext* ContextToAdd);
+	
 };

@@ -4,6 +4,7 @@
 
 #include "Camera/CameraComponent.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "Net/UnrealNetwork.h"
 #include "Player/PentosPlayerController.h"
 #include "UI/HUD/PentosHUD.h"
 
@@ -22,6 +23,12 @@ APentosCharacter::APentosCharacter()
 	
 	Camera = CreateDefaultSubobject<UCameraComponent>("Camera");
 	Camera->SetupAttachment(SpringArm);
+}
+
+void APentosCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME_CONDITION(APentosCharacter, CurrentStation, COND_OwnerOnly);
 }
 
 void APentosCharacter::BeginPlay()

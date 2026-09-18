@@ -21,6 +21,7 @@ public:
 	APentosCharacter();
 	virtual void BeginPlay() override;
 	virtual void PossessedBy(AController* NewController) override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	UPROPERTY(BlueprintReadOnly)
 	AActor* CarriedItem;
@@ -28,7 +29,7 @@ public:
 	UPROPERTY(VisibleAnywhere)
 	TArray<FOrder> OrderList;
 
-	UPROPERTY(VisibleAnywhere)
+	UPROPERTY(VisibleAnywhere, ReplicatedUsing = OnRep_CurrentStation)
 	ABaseWorkStation* CurrentStation;
 private:
 	UPROPERTY(VisibleAnywhere)
@@ -36,6 +37,9 @@ private:
 	
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<UCameraComponent> Camera;
+	
+	UFUNCTION()
+	void OnRep_CurrentStation() {} 
 public:
 	FORCEINLINE UCameraComponent* GetCamera() {return Camera;}
 };

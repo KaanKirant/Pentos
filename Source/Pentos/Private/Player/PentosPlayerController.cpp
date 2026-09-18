@@ -22,14 +22,53 @@ void APentosPlayerController::PlayerTick(float DeltaTime)
 		PerformTraceLine();
 }
 
+void APentosPlayerController::AddMappingContext()
+{
+	check(PentosContext);
+	UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer());
+	
+	check(Subsystem);
+	Subsystem->AddMappingContext(PentosContext, 0);
+}
+
+void APentosPlayerController::ChangeMappingContext(UInputMappingContext* ContextToRemove, UInputMappingContext* ContextToAdd)
+{
+	check(PentosContext);
+	UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer());
+	
+	check(Subsystem);
+	Subsystem->RemoveMappingContext(ContextToRemove);
+	Subsystem->AddMappingContext(ContextToAdd, 0);
+}
+
+void APentosPlayerController::ClientChangeMappingContext_Implementation(UInputMappingContext* ContextToRemove,
+	UInputMappingContext* ContextToAdd)
+{
+	ChangeMappingContext(ContextToRemove, ContextToAdd);
+}
+
 void APentosPlayerController::ChangeDefaultToStation()
 {
-	ChangeMappingContext(PentosContext, PentosStationContext);
+	if (IsLocalController())
+	{
+		ChangeMappingContext(PentosContext, PentosStationContext);   // host path, no RPC needed
+	}
+	else
+	{
+		ClientChangeMappingContext(PentosContext, PentosStationContext);
+	}
 }
 
 void APentosPlayerController::ChangeStationToDefault()
 {
-	ChangeMappingContext(PentosStationContext, PentosContext);
+	if (IsLocalController())
+	{
+		ChangeMappingContext(PentosStationContext, PentosContext);
+	}
+	else
+	{
+		ClientChangeMappingContext(PentosStationContext, PentosContext);
+	}
 }
 
 void APentosPlayerController::BeginPlay()
@@ -124,6 +163,8 @@ void APentosPlayerController::ServerInteract_Implementation(AActor* ActorToInter
 	if (PlayerCharacter->CurrentStation != nullptr)
 	{
 		PlayerCharacter->CurrentStation->Interact(PlayerCharacter);
+		UE_LOG(LogTemp, Warning, TEXT("PlayerCharacter->CurrentStation->Interact executed on %s | Authority: %s"),
+		*GetName(), HasAuthority() ? TEXT("Server") : TEXT("Client"));
 		return;
 	}
 	
@@ -131,25 +172,6 @@ void APentosPlayerController::ServerInteract_Implementation(AActor* ActorToInter
 	{
 		Interactable->Interact(PlayerCharacter); //Reference for optimization?
 	}
-}
-
-void APentosPlayerController::AddMappingContext()
-{
-	check(PentosContext);
-	UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer());
-	
-	check(Subsystem);
-	Subsystem->AddMappingContext(PentosContext, 0);
-}
-
-void APentosPlayerController::ChangeMappingContext(UInputMappingContext* ContextToRemove, UInputMappingContext* ContextToAdd)
-{
-	check(PentosContext);
-	UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer());
-	
-	check(Subsystem);
-	Subsystem->RemoveMappingContext(ContextToRemove);
-	Subsystem->AddMappingContext(ContextToAdd, 0);
 }
 
 void APentosPlayerController::PerformTraceLine()
@@ -202,65 +224,4 @@ void APentosPlayerController::PerformTraceLine()
 			ThisActor->ActivateInteractMessage();
 		}
 	}
-	
-	/*
-	else
-	{
-		LastActor = ThisActor;
-		ThisActor = HitResult.GetActor();
-		//UE_LOG(LogTemp, Warning, TEXT("Actor: %s"), *HitResult.GetActor()->GetName());
-	}
-	
-	/*
-	 * Line trace from player. There are several scenairos:
-	 * A. Last Actor is null && This Actor is null.
-	 *		-Do nothing.
-	 *	B.Last Actor is null && This Actor is valid.
-	 *		-Highlight and show text on this actor.
-	 *	C.Last Actor is valid && this actor is null.
-	 *		-Unhighlight and hide text on last actor.
-	 *	D.Last actor is valid && this actor is valid. But last actor != this actor
-	 *		Unhighlight and hide text on last actor && highlight and show text on this actor.
-	 *	E.Last actor is valid && this actor is valid. But last actor == this actor
-	 *		Do nothing.
-	 */
-	/*
-	if (LastActor == nullptr)
-	{
-		if (ThisActor != nullptr)
-		{
-			//Case B
-			ThisActor->ActivateInteractMessage();
-			ThisActor->HighlightActor();
-		}
-		else
-		{
-			// Case A - Do nothing.
-		}
-	}
-	else // Last actor is valid
-	{
-		if (ThisActor == nullptr)
-		{
-			// Case C
-			LastActor->DeactivateInteractMessage();
-			LastActor->UnHighlightActor();
-		}
-		else // Both actors valid
-		{
-			if (LastActor != ThisActor)
-			{
-				// Case D
-				LastActor->DeactivateInteractMessage();
-				LastActor->UnHighlightActor();
-				ThisActor->ActivateInteractMessage();
-				ThisActor->HighlightActor();
-			}
-			else
-			{
-				// Case E - Do nothing
-			}
-		}
-	}
-	*/
 }

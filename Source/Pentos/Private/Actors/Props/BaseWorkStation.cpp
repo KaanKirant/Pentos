@@ -1,9 +1,8 @@
 // Copyright Kaan Kirant.
 
-
+#include "Actors/Props/BaseWorkStation.h"
 #include "Components/WidgetComponent.h"
 #include "Pentos/Pentos.h"
-#include "Actors/Props/BaseWorkStation.h"
 
 // Sets default values
 ABaseWorkStation::ABaseWorkStation()
